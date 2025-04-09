@@ -1,0 +1,6 @@
+@host=http://localhost:8080/v1
+
+GET {{host}}/quote?amount=100&from=0x1::aptos_coin::AptosCoin&to=0x24dc0c6bd0a98f31961589e6432a8038833128f7c802ba148172553987c379f::MEOW::MEOW&sources=liquidswap
+
+###
+GET {{host}}/cached-thala
