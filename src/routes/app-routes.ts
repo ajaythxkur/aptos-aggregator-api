@@ -1,21 +1,25 @@
 import express from "express";
 import { createLogger } from "../misc/utils";
 import { retrieveThalaswapV2Pools } from "../misc/cache";
-import { liquidswapV05 } from "../dexes/liquidswap_v05";
+import { aggregator, Source } from "../misc/aggregator";
 const logger = createLogger("appRoutes");
 const router = express.Router();
 
 router.get("/quote", async(req: express.Request, res: express.Response) => {
     try {
-        const amount = req.query.amount;
-        const from = req.query.from;
-        const to = req.query.to;
-        const sources = req.query.sources ? (req.query.sources as string).split(",") : null;
-        if(!amount || !from || !to || !sources) {
+        const { amount, from, to, sources, fromDecimals, toDecimals } = req.query;
+        if(!amount || !from || !to || !sources || !fromDecimals || !toDecimals) {
             throw new Error("Insufficient query params")
         }
-        const parsedAmount = await liquidswapV05.fetchLiquidswapPool(from.toString(), to.toString())
-        res.json({ parsedAmount })
+        const route = await aggregator.findBestRoute(
+            Number(amount),
+            from.toString(),
+            to.toString(),
+            sources.toString().split(",") as Source[],
+            Number(fromDecimals),
+            Number(toDecimals),
+        )
+        res.json({ route })
 
     } catch (error) {
         logger.error(error)

@@ -308,6 +308,11 @@
   dependencies:
     "@initia/initia.js" "^1.0.4"
 
+"@thalalabs/thalaswap-math@^1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@thalalabs/thalaswap-math/-/thalaswap-math-1.0.1.tgz#6f47650d93e89f90f2f3333e4e3ad1db609759e2"
+  integrity sha512-NPJsoimmZlA7VgTQxIrvCd6FO9FHn21/vfLrZ4Tq2SMCyvDHOru/iKTeQ7qMazjkY2qRyEmR8/KotMg23Yc6Mw==
+
 "@types/body-parser@*":
   version "1.19.5"
   resolved "https://registry.yarnpkg.com/@types/body-parser/-/body-parser-1.19.5.tgz#04ce9a3b677dc8bd681a17da1ab9835dc9d3ede4"
