@@ -46,10 +46,10 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
             : [toToken, fromToken];
 
         if (poolUncorrelated && poolUncorrelated.liquidityPoolResource) {
-            const fromReserve = !isSorted
+            const fromReserve = isSorted
                 ? poolUncorrelated.liquidityPoolResource.data.coin_x_reserve.value
                 : poolUncorrelated.liquidityPoolResource.data.coin_y_reserve.value;
-            const toReserve = !isSorted
+            const toReserve = isSorted
                 ? poolUncorrelated.liquidityPoolResource.data.coin_y_reserve.value
                 : poolUncorrelated.liquidityPoolResource.data.coin_x_reserve.value;
 
@@ -57,12 +57,10 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
                 {
                     address: sortedFrom,
                     reserves: Number(fromReserve),
-                    weight: null
                 },
                 {
                     address: sortedTo,
                     reserves: Number(toReserve),
-                    weight: null
                 }
             ]
             processedPools.push({
@@ -76,22 +74,20 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
             })
         }
         if (poolStable && poolStable.liquidityPoolResource) {
-            const fromReserve = !isSorted
+            const fromReserve = isSorted
                 ? poolStable.liquidityPoolResource.data.coin_x_reserve.value
                 : poolStable.liquidityPoolResource.data.coin_y_reserve.value;
-            const toReserve = !isSorted
+            const toReserve = isSorted
                 ? poolStable.liquidityPoolResource.data.coin_y_reserve.value
                 : poolStable.liquidityPoolResource.data.coin_x_reserve.value;
             const assets: Asset[] = [
                 {
                     address: sortedFrom,
                     reserves: Number(fromReserve),
-                    weight: null
                 },
                 {
                     address: sortedTo,
                     reserves: Number(toReserve),
-                    weight: null
                 }
             ]
 
@@ -156,6 +152,7 @@ function getAmountOut(poolType: string, reserveIn: number, reserveOut: number, s
         d(reserveOut),
         d(fee)
     )
+    console.log({out});
     return out
 }
 export const liquidswap = {

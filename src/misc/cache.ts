@@ -25,3 +25,12 @@ export function retrieveliquidswapPools() {
     const data = cache.get("liquidswap-POOLS");
     if(data) return data as { pools: PoolInfo[] };
 }
+
+export function setThalaswapV1Pools(pools: PoolInfo[]) {
+    cache.set("THALA_V1-POOLS", { pools })
+}
+
+export function retrieveThalaswapV1Pools() {
+    const data = cache.get("THALA_V1-POOLS");
+    if(data) return data as { pools: PoolInfo[] };
+}

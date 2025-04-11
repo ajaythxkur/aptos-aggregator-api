@@ -1,3 +1,4 @@
+import { thalaswapV1 } from "../dexes/thalaswap_v1";
 import { thalaswapV2 } from "../dexes/thalaswap_v2";
 import { createLogger } from "./utils";
 // const logger = createLogger("scheduler");
@@ -19,7 +20,11 @@ const tokenList = [
 
 
 thalaswapV2.fetchThalaPools().then(()=>{
+    // Fetch every -- seconds
+})
+
+thalaswapV1.fetchThalaPools().then(() => {
     // setInterval(()=>{
-    //     thalaswap.fetchThalaPools()
+    //     thalaswapV1.fetchThalaPools()
     // },15000)
 })

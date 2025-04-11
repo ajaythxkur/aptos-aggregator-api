@@ -1,12 +1,17 @@
+import { d } from "@pontem/liquidswap-sdk/dist/tsc/utils";
 import { liquidswap } from "../dexes/liquidswap";
+import { thalaswapV1 } from "../dexes/thalaswap_v1";
 import { thalaswapV2 } from "../dexes/thalaswap_v2";
 import { exampleTokens } from "./examples";
+import { pow_10 } from "./utils";
+import { fp64ToFloat, scaleDown } from "./thala-math-utils";
 export type Asset = {
     address: string;
     reserves: number;
-    weight: number | null; // for thalaswap
+    weight?: number; // for thalaswap
+    rates?: number
 }
-export type Source = "thalaswap_v2" | "liquidswap";
+export type Source = "thalaswap_v2" | "liquidswap" | "thalaswap_v1";
 
 export type PoolInfo = {
     poolId: string;
@@ -16,7 +21,7 @@ export type PoolInfo = {
     extraFee: number | null;
     source: Source;
     ts: number; // This is the last fetch timestamp
-    amp_factor?: string
+    amp_factor?: string;
 }
 
 interface PoolWithOutputAmount extends PoolInfo {
@@ -47,11 +52,11 @@ export async function findBestRoute(
 
     const fromTokenCoin = !isFAAddress(fromToken)
         ? fromToken
-        : exampleTokens.find(t => t.address === toToken)?.address;
+        : exampleTokens.find(t => t.fa_address === toToken)?.address;
 
     const toTokenCoin = !isFAAddress(toToken)
         ? toToken
-        : exampleTokens.find(t => t.address === toToken)?.address;
+        : exampleTokens.find(t => t.fa_address === toToken)?.address;
 
     if (sources.includes("liquidswap") && fromTokenCoin && toTokenCoin) {
         const liquidswapPools = await liquidswap.fetchMatchingPool(fromTokenCoin, toTokenCoin);
@@ -60,6 +65,10 @@ export async function findBestRoute(
     if (sources.includes("thalaswap_v2") && fromTokenFA && toTokenFA) {
         const thalaswapV2Pools = await thalaswapV2.fetchMatchingPool(fromTokenFA, toTokenFA);
         if(thalaswapV2Pools) allPools = [...allPools, ...thalaswapV2Pools];
+    }
+    if (sources.includes("thalaswap_v1") && fromTokenCoin && toTokenCoin) {
+        const thalaswapV1Pools = await thalaswapV1.fetchMatchingPool(fromTokenCoin, toTokenCoin);
+        if(thalaswapV1Pools) allPools = [...allPools, ...thalaswapV1Pools];
     }
 
 
@@ -109,18 +118,44 @@ function getPoolsWithOutputAmount(pools: PoolInfo[], amountIn: number, fromDecim
         }
         if(pool.source === "thalaswap_v2") {
             if(Number(fromFA?.reserves) > 0 &&  Number(toFA?.reserves) > 0){
-                console.log(pool.assets)
+                let rates: number[] = [];
+                if(fromFA?.rates && toFA?.rates) {
+                    rates = [fromFA.rates, toFA.rates]
+                }
                 const out = thalaswapV2.getAmountOut(
-                    Number(pool.poolType),
+                    pool.poolType.toString(),
                     Number(fromFA?.reserves),
                     Number(toFA?.reserves),
                     pool.swapFee,
-                    amountIn,
+                    amountIn / pow_10(fromDecimals),
                     fromFA?.weight ?? 0,
                     toFA?.weight ?? 0,
-                    pool.amp_factor
+                    pool.amp_factor,
+                    rates
                 )
-                amountOut = out.trunc().toNumber()
+                const newOut = out.toNumber() * pow_10(toDecimals);
+                amountOut = d(newOut).trunc().toNumber()
+            }
+        }
+        if(pool.source === "thalaswap_v1") {
+            if(Number(fromCoin?.reserves) > 0 &&  Number(toCoin?.reserves) > 0){
+                let rates: number[] = [];
+                if(fromCoin?.rates && toCoin?.rates) {
+                    rates = [fromCoin.rates, toCoin.rates]
+                }
+                const out = thalaswapV1.getAmountOut(
+                    pool.poolType.toString(),
+                    Number(fromCoin?.reserves),
+                    Number(toCoin?.reserves),
+                    pool.swapFee,
+                    amountIn / pow_10(fromDecimals),
+                    fromCoin?.weight ?? 0,
+                    toCoin?.weight ?? 0,
+                    pool.amp_factor,
+                    rates
+                )
+                const newOut = out.toNumber() * pow_10(toDecimals);
+                amountOut = d(newOut).trunc().toNumber()
             }
         }
         return {

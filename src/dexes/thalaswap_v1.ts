@@ -1,126 +1,158 @@
 // import { Asset, PoolInfo } from "../misc/aggregator";
 // import { retrieveThalaswapV2Pools, setThalaswapV2Pools } from "../misc/cache";
 // import { nodeEvent } from "../misc/emitter";
-// import { createLogger, getAppConfig } from "../misc/utils";
+import { createLogger, getAppConfig } from "../misc/utils";
 // import { calcOutGivenInStable, calcOutGivenInWeighted } from "@thalalabs/thalaswap-math";
 // import { d } from "@pontem/liquidswap-sdk/dist/tsc/utils";
-// import { ThalaswapRouter } from "@thalalabs/router-sdk";
-// import { NetworkToNetworkName } from "@aptos-labs/ts-sdk";
+import { ThalaswapRouter } from "@thalalabs/router-sdk";
+import { NetworkToNetworkName } from "@aptos-labs/ts-sdk";
+import { Asset, PoolInfo } from "../misc/aggregator";
+import { retrieveThalaswapV1Pools, setThalaswapV1Pools } from "../misc/cache";
+import { nodeEvent } from "../misc/emitter";
+import { calcOutGivenInStable, calcOutGivenInWeighted } from "@thalalabs/thalaswap-math";
+import { d } from "@pontem/liquidswap-sdk/dist/tsc/utils";
 
-// const logger = createLogger("thalaswap");
+const logger = createLogger("thalaswapv1");
 
-// const { 
-//     thalaResourceAddr,
-//     thalaResourceV2Addr,
-//     thalaMultiRouterAddr,
-//     aptosNetwork,
-//     nodeUrl
-// } = getAppConfig()
+const { 
+    thalaResourceAddr,
+    thalaResourceV2Addr,
+    thalaMultiRouterAddr,
+    aptosNetwork,
+    nodeUrl
+} = getAppConfig()
 
-// const router = new ThalaswapRouter({
-//     network: NetworkToNetworkName[aptosNetwork],
-//     fullnode: nodeUrl,
-//     resourceAddress:
-//       thalaResourceAddr,
-//     v2ResourceAddress:
-//       thalaResourceV2Addr,
-//     multirouterAddress:
-//       thalaMultiRouterAddr,
-//   });
+const router = new ThalaswapRouter({
+    network: NetworkToNetworkName[aptosNetwork],
+    fullnode: nodeUrl,
+    resourceAddress:
+      thalaResourceAddr,
+    v2ResourceAddress:
+      thalaResourceV2Addr,
+    multirouterAddress:
+      thalaMultiRouterAddr,
+  });
 
-// async function fetchThalaPools() {
-//   try {
-//     logger.info(`Fetching thalaswap v1 pools at ${Date.now()}`)
-//     const poolData = await router.client.getV1Pools();
-//     for (let i = 0; i < poolData.length; i++) {
-//       const data = poolData[i];
-//       const weights = data.weights_opt.vec[0];
-//       const assets: Asset[] = data.assets_metadata.map((asset, index) => {
-//         let weight = null;
-//         if (weights && weights.length > 0) {
-//           weight = weights[0]
-//         };
-//         return {
-//           address: asset.inner,
-//           weight: weight ? Number(weight) : null,
-//           reserves: Number(data.balances[index])
-//         }
-//       });
-//       const amp_factor = data.amp_factor_opt.vec[0];
+async function fetchThalaPools() {
+  try {
+    logger.info(`Fetching thalaswap v1 pools at ${Date.now()}`)
+    const poolData = await router.client.getV1Pools();
+    const processedPools: PoolInfo[] = [];
+    for(let i=0; i<poolData.length; i++) {
+        const pool = poolData[i] as any;
+        const maxAsset = 5;
+        const assets: Asset[] = [];
 
-//       processedPools.push({
-//         poolId: data.pool.inner,
-//         assets,
-//         poolType: data.pool_type,
-//         swapFee: Number(data.swap_fee_bps),
-//         source: "thalaswap_v2",
-//         extraFee: null,
-//         ts: Date.now(),
-//         amp_factor: amp_factor ? amp_factor[0] : undefined
-//       })
-//     }
-//     setThalaswapV2Pools(processedPools)
-//   } catch (error) {
-//     logger.error(error)
-//   }
-// }
+        for (let j = 0; j <= maxAsset; j++) {
+            const assetKey = `asset${j}`;
+            const balanceKey = `balance${j}`;
+    
+            if (pool[assetKey]) {
+                assets.push({
+                    address: pool[assetKey].address,
+                    reserves: pool[balanceKey] ?? 0,
+                    weight: pool.weights?.[j] ?? undefined,
+                    rates: pool.rates?.[j] ?? undefined
+                });
+            }
+        }
+        processedPools.push({
+            poolId: pool.lptAddress,
+            poolType: pool.poolType,
+            assets,
+            swapFee: pool.swapFee,
+            extraFee: null,
+            source: pool.isV2 ? "thalaswap_v2" : "thalaswap_v1",
+            ts: Date.now(),
+            amp_factor: pool.amp?.toString(),
+        });
+    }
+    setThalaswapV1Pools(processedPools)
+    logger.info(`Success fetching thalaswap v1 pools at ${Date.now()}`)
+  } catch (error) {
+    logger.error(error)
+  }
+}
 
-// async function fetchMatchingPool(fromToken: string, toToken: string) {
-//   try {
-//     const poolData = retrieveThalaswapV2Pools();
-//     if (poolData) {
-//       const { pools } = poolData;
-//       const matchingPools = pools.filter((pool: PoolInfo) => {
-//         if (!pool.assets || pool.assets.length < 2) return false;
+async function fetchMatchingPool(fromToken: string, toToken: string) {
+  try {
+    const poolData = retrieveThalaswapV1Pools();
+    if (poolData) {
+      const { pools } = poolData;
+      const matchingPools = pools.filter((pool: PoolInfo) => {
+        if (!pool.assets || pool.assets.length < 2) return false;
 
-//         const assetSymbols = pool.assets.map((a: Asset) => a.address.toLowerCase());
+        const assetSymbols = pool.assets.map((a: Asset) => a.address.toLowerCase());
 
-//         return (
-//           assetSymbols.includes(fromToken.toLowerCase()) &&
-//           assetSymbols.includes(toToken.toLowerCase())
-//         );
-//       });
-//       return matchingPools;
-//     } else {
-//       nodeEvent.emit("THALASWAP_V2_POOL_FETCH")
-//     }
-//   } catch (error) {
-//     logger.error(error)
-//   }
-// }
+        return (
+          assetSymbols.includes(fromToken.toLowerCase()) &&
+          assetSymbols.includes(toToken.toLowerCase())
+        );
+      });
+      return matchingPools;
+    } else {
+      nodeEvent.emit("THALASWAP_V1_POOL_FETCH")
+    }
+  } catch (error) {
+    logger.error(error)
+  }
+}
 
 
-// function getAmountOut(
-//   poolType: number,
-//   reserveIn: number,
-//   reserveOut: number,
-//   fee: number,
-//   amount: number,
-//   weightIn: number,
-//   weightOut: number,
-//   amp?: string,
-// ) {
-//   const balances = [reserveIn, reserveOut]
-//   const out = poolType === 100 ? calcOutGivenInStable(
-//     amount,
-//     0,
-//     1,
-//     balances,
-//     amp ? Number(amp) : 0,
-//     fee
-//   ) : calcOutGivenInWeighted(
-//     reserveIn,
-//     weightIn,
-//     reserveOut,
-//     weightOut,
-//     amount,
-//     fee
-//   )
-//   return d(out)
-// }
+function getAmountOut(
+  poolType: string,
+  reserveIn: number,
+  reserveOut: number,
+  fee: number,
+  amount: number,
+  weightFrom: number,
+  weightTo: number,
+  amp?: string,
+  rates?: number[]
+) {
+  const balances = [reserveIn, reserveOut]
+  const fromIndex = 0;
+  const toIndex = 1;
+  let out = 0;
+  if (poolType === "Stable") {
+    out = calcOutGivenInStable(
+      amount,
+      fromIndex,
+      toIndex,
+      balances,
+      amp ? Number(amp) : 0,
+      fee,
+    );
+  } else if (poolType === "Metastable") {
+    if(!rates) throw new Error('Rates not given for metastable pool');
+    
+    out = (
+      calcOutGivenInStable(
+        amount * rates[fromIndex],
+        fromIndex,
+        toIndex,
+        balances.map((b, i) => b * rates[i]),
+        amp ? Number(amp) : 0,
+        fee,
+      ) / rates[toIndex]
+    );
+  } else if (poolType === "Weighted") {
+    out = calcOutGivenInWeighted(
+      balances[fromIndex],
+      weightFrom,
+      balances[toIndex],
+      weightTo,
+      amount,
+      fee,
+    );
+  } else {
+    throw new Error("Invalid pool type");
+  }
+  return d(out)
+}
 
-// export const thalaswapV2 = {
-//   fetchThalaPools,
-//   fetchMatchingPool,
-//   getAmountOut
-// }
+export const thalaswapV1 = {
+  fetchThalaPools,
+  fetchMatchingPool,
+  getAmountOut
+}

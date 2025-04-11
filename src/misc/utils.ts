@@ -42,9 +42,9 @@ export function getAppConfig() {
     // update with testnet
     const config = {
         nodeUrl: "https://fullnode.mainnet.aptoslabs.com/v1",
-        thalaResourceAddr: "",
-        thalaResourceV2Addr: "",
-        thalaMultiRouterAddr: "",
+        thalaResourceAddr: "0x48271d39d0b05bd6efca2278f22277d6fcc375504f9839fd73f74ace240861af",
+        thalaResourceV2Addr: "0x60955b957956d79bc80b096d3e41bad525dd400d8ce957cdeb05719ed1e4fc26",
+        thalaMultiRouterAddr: "0x60955b957956d79bc80b096d3e41bad525dd400d8ce957cdeb05719ed1e4fc26",
         thalaLensAddr: "0xeeadd07bb5e307ea3b3fb312bea4d1876526e63b9d00c3d09acca6d3744eecea",
         aptosNetwork: "mainnet"
     }
