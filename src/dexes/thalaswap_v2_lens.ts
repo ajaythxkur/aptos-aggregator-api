@@ -1,10 +1,10 @@
-import { Asset, PoolInfo } from "../misc/aggregator";
 import { aptos } from "../misc/aptos";
-import { retrieveThalaswapV2Pools, setThalaswapV2Pools } from "../misc/cache";
 import { nodeEvent } from "../misc/emitter";
 import { createLogger, getAppConfig } from "../misc/utils";
 import { calcOutGivenInStable, calcOutGivenInWeighted } from "@thalalabs/thalaswap-math";
 import { d } from "@pontem/liquidswap-sdk/dist/tsc/utils";
+import { Asset, PoolInfo } from "../aggregator/types";
+import { retrieveThalaswapV2Pools, setThalaswapV2Pools } from "../cache/node-cache";
 
 const logger = createLogger("thalaswapv2");
 
@@ -132,15 +132,6 @@ function getAmountOut(
   const fromIndex = 0;
   const toIndex = 1;
   let out = 0;
-  console.log({
-    amount,
-    fromIndex,
-    toIndex,
-    balances,
-    amp,
-    fee,
-    rates
-  })
   if (poolType === 101) {
     out = calcOutGivenInStable(
       amount,

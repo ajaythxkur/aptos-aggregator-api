@@ -1,11 +1,11 @@
 import { createLogger, getAppConfig } from "../misc/utils";
 import { ThalaswapRouter } from "@thalalabs/router-sdk";
 import { NetworkToNetworkName } from "@aptos-labs/ts-sdk";
-import { Asset, PoolInfo } from "../misc/aggregator";
-import { retrieveThalaswapV2Pools, setThalaswapV2Pools } from "../misc/cache";
 import { nodeEvent } from "../misc/emitter";
 import { calcOutGivenInStable, calcOutGivenInWeighted } from "@thalalabs/thalaswap-math";
 import { d } from "@pontem/liquidswap-sdk/dist/tsc/utils";
+import { Asset, PoolInfo } from "../aggregator/types";
+import { retrieveThalaswapV2Pools, setThalaswapV2Pools } from "../cache/node-cache";
 
 const logger = createLogger("thalaswapv1");
 
@@ -71,7 +71,7 @@ async function fetchThalaPools() {
   }
 }
 
-async function fetchMatchingPool(fromToken: string, toToken: string) {
+function fetchMatchingPool(fromToken: string, toToken: string) {
   try {
     const poolData = retrieveThalaswapV2Pools();
     if (poolData) {

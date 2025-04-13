@@ -1,58 +1,64 @@
-// import { db } from "../config/database";
-// import { DataTypes, Model, Optional } from "sequelize";
+import { db } from "../config/database";
+import { DataTypes, Model, Optional } from "sequelize";
 
-// interface TokenAttributes {
-//     id: number
-//     name: string
-//     logo: string
-//     symbol: string
-//     fa_metadata: string | null
-//     coin_type: string
-//     is_verified: boolean
-//     is_blocked: boolean 
-// }
+interface TokenAttributes {
+    id: number
+    name: string
+    logo: string | null
+    symbol: string
+    fa_address: string | null
+    address: string | null
+    decimals: number
+}
 
-// interface AccountCreationAttributes extends Optional<AccountAttributes, "id"> { }
+interface TokenCreationAttributes extends Optional<TokenAttributes, "id"> { }
 
 
-// interface AccountInstance
-//     extends Model<AccountAttributes, AccountCreationAttributes>,
-//     AccountAttributes {
-//     createdAt?: Date;
-//     updatedAt?: Date;
-// }
+interface TokenInstance
+    extends Model<TokenAttributes, TokenCreationAttributes>,
+    TokenAttributes {
+    createdAt?: Date;
+    updatedAt?: Date;
+}
 
-// export const Account = db.define<AccountInstance>(
-//     'Account',
-//     {
-//         id: {
-//             allowNull: false,
-//             autoIncrement: true,
-//             primaryKey: true,
-//             type: DataTypes.INTEGER,
-//             unique: true,
-//         },
-//         address: {
-//             type: DataTypes.STRING,
-//             allowNull: false,
-//             unique: true
-//         },
-//         name: {
-//             type: DataTypes.STRING,
-//         },
-//         image: {
-//             type: DataTypes.STRING,
-//         },
-//         description: {
-//             type: DataTypes.STRING,
-//         },
-//     },
-//     {
-//         timestamps: true,
-//         tableName: "Account"
-//     },
-// );
-// async function syncModel() {
-//     await Account.sync();
-// }
-// syncModel()
+export const Token = db.define<TokenInstance>(
+    'Token',
+    {
+        id: {
+            allowNull: false,
+            autoIncrement: true,
+            primaryKey: true,
+            type: DataTypes.INTEGER,
+            unique: true,
+        },
+        name: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        logo: {
+            type: DataTypes.STRING,
+        },
+        symbol: {
+            type: DataTypes.STRING,
+            allowNull: false
+        },
+        address: {
+            type: DataTypes.STRING,
+        },
+        decimals: {
+            type: DataTypes.INTEGER,
+            allowNull: false
+        },
+        fa_address: {
+            type: DataTypes.STRING
+        }
+    },
+    {
+        timestamps: true,
+        tableName: "Token"
+    },
+);
+async function syncModel() {
+    await Token.sync();
+}
+syncModel()

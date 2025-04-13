@@ -1,5 +1,7 @@
 @host=http://localhost:8080/v1
 
+@contentType=application/json
+
 @amountIn=1000000
 
 @from=0x1::aptos_coin::AptosCoin
@@ -8,10 +10,22 @@
 
 @sources=thalaswap_v2,thalaswap_v1,liquidswap
 
-@fromDecimals=8
-
-@toDecimals=6
-GET {{host}}/quote?amount={{amountIn}}&from={{from}}&to={{to}}&sources={{sources}}&fromDecimals={{fromDecimals}}&toDecimals={{toDecimals}}
+GET {{host}}/quote?amount={{amountIn}}&from={{from}}&to={{to}}&sources={{sources}}
 
 ###
 GET {{host}}/cached-thalav1
+
+###
+POST {{host}}/create-token 
+Content-Type: {{contentType}}
+
+{
+    "name": "Aptos Coin",
+    "symbol": "lzUSDT",
+    "decimals": 8,
+    "address": "0x1::aptos_coin::AptosCoin",
+    "fa_address": "0xa"
+}
+
+###
+GET {{host}}/tokens

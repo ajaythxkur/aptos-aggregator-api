@@ -1,9 +1,9 @@
-import { Asset, PoolInfo } from "../misc/aggregator";
-import { retrieveliquidswapPools, setliquidswapPool } from "../misc/cache";
 import { createLogger, getAppConfig } from "../misc/utils";
 import { nodeEvent } from "../misc/emitter";
 import { SDK } from '@pontem/liquidswap-sdk';
 import { is_sorted, getCoinOutWithFees, getCoinsOutWithFeesStable, d } from "@pontem/liquidswap-sdk/dist/tsc/utils";
+import { Asset, PoolInfo } from "../aggregator/types";
+import { retrieveliquidswapPools, setliquidswapPool } from "../cache/node-cache";
 
 const logger = createLogger("liquidswap");
 
@@ -90,8 +90,6 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
                     reserves: Number(toReserve),
                 }
             ]
-
-
             processedPools.push({
                 assets,
                 poolId: poolStable.liquidityPoolType,
@@ -110,7 +108,7 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
 }
 
 
-async function fetchMatchingPool(fromToken: string, toToken: string) {
+function fetchMatchingPool(fromToken: string, toToken: string) {
     try {
         const poolData = retrieveliquidswapPools();
         if (poolData) {
@@ -152,11 +150,33 @@ function getAmountOut(poolType: string, reserveIn: number, reserveOut: number, s
         d(reserveOut),
         d(fee)
     )
-    console.log({out});
     return out
+}
+
+async function refreshData() {
+    try {
+        const pools = retrieveliquidswapPools();
+        if(pools) {
+            for(let i=0; i<pools.pools.length;i++) {
+                const pool = pools.pools[i];
+                const fromToken = pool.assets[0].address ?? "";
+                const toToken = pool.assets[1].address ?? "";
+                await fetchLiquidswapPool(fromToken, toToken, 0);
+                await fetchLiquidswapPool(fromToken, toToken, 0.5);
+            }
+        }
+    } catch (error) {
+        logger.error(error)
+    }
+}
+
+async function getData() {
+
 }
 export const liquidswap = {
     fetchLiquidswapPool,
     fetchMatchingPool,
-    getAmountOut
+    getAmountOut,
+    refreshData,
+    getData
 }

@@ -5,6 +5,7 @@ import cors from "cors";
 import helmet from "helmet";
 import http from "http"
 import { createLogger } from "./misc/utils";
+import { poller } from "./cron/poller";
 const logger = createLogger("index")
 
 const app = express();
@@ -21,7 +22,8 @@ app.use("/v1", appRoutes);
 // app.get("*", async(_req: Request, res: Response)=>{
 //     res.status(404).json({ message: "404 not found" })
 // })
-import "./misc/scheduler";
+
+poller.start();
 
 const server =  http.createServer(app);
 const PORT = process.env.PORT || 8080;
