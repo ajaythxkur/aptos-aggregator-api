@@ -10,8 +10,8 @@ import { thalaswapV1 } from "../dexes/thalaswap_v1";
 
 nodeEvent.on("LIQUIDSWAP_POOL_FETCH", async(fromToken: string, toToken: string) => {
     logger.info(`Fetching liquidswap pool for types: ${fromToken} - ${toToken}`)
-    await liquidswap.fetchLiquidswapPool(fromToken, toToken, 0);
     await liquidswap.fetchLiquidswapPool(fromToken, toToken, 0.5);
+    // await liquidswap.fetchLiquidswapPool(fromToken, toToken, 0);
 })
 
 nodeEvent.on("THALASWAP_V2_POOL_FETCH", async() => {

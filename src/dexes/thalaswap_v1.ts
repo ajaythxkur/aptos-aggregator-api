@@ -140,6 +140,7 @@ function getAmountOut(
       amount,
       fee,
     );
+
   } else {
     throw new Error("Invalid pool type");
   }

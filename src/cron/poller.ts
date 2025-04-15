@@ -23,24 +23,24 @@ async function start() {
             }, 12 * 60 * 60 * 1000)
         });
 
-        thalaswapV2.fetchThalaPools().then(()=>{
-            setInterval(()=>{
-                thalaswapV2.fetchThalaPools()
-            }, 10000)
-        });
+        // thalaswapV2.fetchThalaPools().then(()=>{
+        //     // setInterval(()=>{
+        //     //     thalaswapV2.fetchThalaPools()
+        //     // }, 10000)
+        // });
         
-        thalaswapV1.fetchThalaPools().then(() => {
-            setInterval(()=>{
-                thalaswapV1.fetchThalaPools()
-            }, 10000)
-        });
+        // thalaswapV1.fetchThalaPools().then(() => {
+        //     // setInterval(()=>{
+        //     //     thalaswapV1.fetchThalaPools()
+        //     // }, 10000)
+        // });
         // Liquidswap get data initially then start fetching new pools
         // Create an api called ahead of time and fetch pools of pools like liquidswap
-        liquidswap.getData().then(() => {
-            setInterval(()=>{
-                liquidswap.refreshData()
-            }, 7000)
-        });
+        // liquidswap.getData().then(() => {
+        //     // setInterval(()=>{
+        //     //     liquidswap.refreshData()
+        //     // }, 7000)
+        // });
         
     } catch (error) {
         logger.error(`Fatal error in running poller: ${error}`)

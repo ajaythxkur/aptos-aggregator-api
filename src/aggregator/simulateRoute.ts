@@ -25,13 +25,20 @@ export function simulateRoute(
             if (fromAsset.reserves > 0 && toAsset.reserves > 0) {
                 const out = liquidswap.getAmountOut(
                     pool.poolType.toString(),
-                    fromAsset.reserves,
-                    toAsset.reserves,
+                    Number(fromAsset.reserves),
+                    Number(toAsset.reserves),
                     fromToken.decimals,
                     toToken.decimals,
-                    pool.swapFee,
+                    Number(pool.swapFee),
                     currentInput
                 );
+                // pool.poolType.toString(),
+                // Number(fromCoin?.reserves),
+                // Number(toCoin?.reserves),
+                // fromDecimals,
+                // toDecimals,
+                // pool.swapFee,
+                // amountIn
                 currentInput = out.trunc().toNumber();
             }
         }

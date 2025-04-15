@@ -46,10 +46,12 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
             : [toToken, fromToken];
 
         if (poolUncorrelated && poolUncorrelated.liquidityPoolResource) {
-            const fromReserve = isSorted
+            
+
+            const fromReserve = !isSorted
                 ? poolUncorrelated.liquidityPoolResource.data.coin_x_reserve.value
                 : poolUncorrelated.liquidityPoolResource.data.coin_y_reserve.value;
-            const toReserve = isSorted
+            const toReserve = !isSorted
                 ? poolUncorrelated.liquidityPoolResource.data.coin_y_reserve.value
                 : poolUncorrelated.liquidityPoolResource.data.coin_x_reserve.value;
 
@@ -74,10 +76,10 @@ async function fetchLiquidswapPool(fromToken: string, toToken: string, version: 
             })
         }
         if (poolStable && poolStable.liquidityPoolResource) {
-            const fromReserve = isSorted
+            const fromReserve = !isSorted
                 ? poolStable.liquidityPoolResource.data.coin_x_reserve.value
                 : poolStable.liquidityPoolResource.data.coin_y_reserve.value;
-            const toReserve = isSorted
+            const toReserve = !isSorted
                 ? poolStable.liquidityPoolResource.data.coin_y_reserve.value
                 : poolStable.liquidityPoolResource.data.coin_x_reserve.value;
             const assets: Asset[] = [
