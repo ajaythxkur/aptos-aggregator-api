@@ -1,5 +1,5 @@
 import { Sequelize } from "sequelize";
-import { createLogger } from "../misc/utils";
+import { createLogger } from "../utils/logger";
 
 const logger = createLogger("database");
 

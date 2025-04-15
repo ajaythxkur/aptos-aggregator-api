@@ -1,5 +1,6 @@
-import { db } from "../config/database";
+import { db } from "../database/sequelize";
 import { DataTypes, Model, Optional } from "sequelize";
+import { Chain } from "../types/AggregatorTypes";
 type Tags = "native" | "verified" | "banned" | "community_verified";
 export interface TokenListAttributes {
     id: number;
@@ -11,6 +12,7 @@ export interface TokenListAttributes {
     logoUrl: string | null;
     websiteUrl: string | null;
     tags: Array<Tags>,
+    chain: Chain
 }
 
 interface TokenListCreationAttributes extends Optional<TokenListAttributes, "id"> { }
@@ -33,10 +35,18 @@ export const TokenList = db.define<TokenListInstance>(
             unique: true,
         },
         coinAddress: {
-            type: DataTypes.STRING
+            type: DataTypes.STRING,
+            // unique: {
+            //     name: "unique_coinAddress",
+            //     msg: "Coin address must be unique if provided",
+            // }
         },
         faAddress: {
-            type: DataTypes.STRING
+            type: DataTypes.STRING,
+            // unique: {
+            //     name: "unique_faAddress",
+            //     msg: "FA address must be unique if provided",
+            // }
         },
         name: {
             type: DataTypes.STRING,
@@ -58,6 +68,10 @@ export const TokenList = db.define<TokenListInstance>(
         },
         tags: {
             type: DataTypes.ARRAY(DataTypes.STRING),
+            allowNull: false
+        },
+        chain: {
+            type: DataTypes.STRING,
             allowNull: false
         }
     },

@@ -1,31 +1,28 @@
-@host=http://localhost:8080/v1
+@host=http://localhost:4000
 
 @contentType=application/json
 
-@amountIn=1000000
+@fromToken=0x1::aptos_coin::AptosCoin
 
-@from=0x1::aptos_coin::AptosCoin
+@targetToken=0xf22bede237a07e121b56d91a491eb7bcdfd1f5907926a9e58338f964a01b17fa::asset::USDC
 
-@to=0x9770fa9c725cbd97eb50b2be5f7416efdfd1f1554beb0750d4dae4c64e860da3::fa_to_coin_wrapper::WrappedUSDT
-
-@sources=thalaswap_v2,thalaswap_v1,liquidswap
-
-GET {{host}}/quote?amount={{amountIn}}&from={{from}}&to={{to}}&sources={{sources}}
+@sources=liquidswap,liquidswap_v5,thalaswap_v1,thalaswap_v2
+GET {{host}}/v1/quote?amountIn=100000000&fromToken={{fromToken}}&targetToken={{targetToken}}&sources={{sources}}
 
 ###
-GET {{host}}/cached-thalav1
-
-###
-POST {{host}}/create-token 
+POST {{host}}/v1/create-token
 Content-Type: {{contentType}}
 
 {
-    "name": "Aptos Coin",
-    "symbol": "lzUSDT",
-    "decimals": 8,
-    "address": "0x1::aptos_coin::AptosCoin",
-    "fa_address": "0xa"
+    "name": "LayerZero USDC",
+    "symbol": "lzUSDC",
+    "logoUrl": "xx",
+    "decimals": 6,
+    "faAddress": "0x2b3be0a97a73c87ff62cbdd36837a9fb5bbd1d7f06a73b7ed62ec15c5326c1b8",
+    "tags": ["verified"],
+    "chain": "aptos",
+    "coinAddress": "0xf22bede237a07e121b56d91a491eb7bcdfd1f5907926a9e58338f964a01b17fa::asset::USDC"
 }
 
 ###
-GET {{host}}/tokens
+GET {{host}}/v1/get-tokens

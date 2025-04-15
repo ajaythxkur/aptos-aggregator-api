@@ -1,33 +1,29 @@
-import dotenv from "dotenv"
-dotenv.config()
-import express, { Request, Response } from "express";
+import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import http from "http"
-import { createLogger } from "./misc/utils";
-import { poller } from "./cron/poller";
-const logger = createLogger("index")
+import { PORT } from "./utils/env";
+import { appRoutes } from "./routes/app-routes";
+import { createLogger } from "./utils/logger";
+const logger = createLogger("index");
 
 const app = express();
 app.use(express.json());
 app.use(cors());
 app.use(helmet());
 
-app.get("/", async(_req: Request, res: Response)=>{
-    res.json({ message: "working" })
+app.get("/", (_req: express.Request, res: express.Response) => {
+    res.json({ status: "working" })
 })
-import { appRoutes } from "./routes/app-routes";
 app.use("/v1", appRoutes);
+app.use((_req: express.Request, res: express.Response) => {
+    res.status(404).json({ status: "not-found" });
+});
+// Scheduler
+import "./scheduler/task";
+// 
+const server = http.createServer(app);
 
-// app.get("*", async(_req: Request, res: Response)=>{
-//     res.status(404).json({ message: "404 not found" })
-// })
-
-poller.start();
-
-const server =  http.createServer(app);
-const PORT = process.env.PORT || 8080;
-
-server.listen(PORT, function () {
-    logger.info(`[started]: http://localhost:${PORT}`)
+server.listen(PORT, function(){
+    logger.info(`Server started at http://localhost:${PORT}`)
 })
